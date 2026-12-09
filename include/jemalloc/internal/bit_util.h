@@ -280,19 +280,6 @@ popcount_llu(unsigned long long bitmap) {
 #endif
 }
 
-/*
- * Clears first unset bit in bitmap, and returns
- * place of bit.  bitmap *must not* be 0.
- */
-
-static inline size_t
-cfs_lu(unsigned long *bitmap) {
-	util_assume(*bitmap != 0);
-	size_t bit = ffs_lu(*bitmap);
-	*bitmap ^= ZU(1) << bit;
-	return bit;
-}
-
 static inline unsigned
 ffs_zu(size_t x) {
 #if LG_SIZEOF_PTR == LG_SIZEOF_INT
@@ -317,6 +304,31 @@ fls_zu(size_t x) {
 #else
 #	error No implementation for size_t fls()
 #endif
+}
+
+static inline unsigned
+popcount_zu(size_t x) {
+#if LG_SIZEOF_PTR == LG_SIZEOF_INT
+	return popcount_u(x);
+#elif LG_SIZEOF_PTR == LG_SIZEOF_LONG
+	return popcount_lu(x);
+#elif LG_SIZEOF_PTR == LG_SIZEOF_LONG_LONG
+	return popcount_llu(x);
+#else
+#	error No implementation for size_t popcount()
+#endif
+}
+
+/*
+ * Clears the lowest set bit in bitmap and returns its index.  bitmap *must not*
+ * be 0.
+ */
+static inline size_t
+cfs_zu(size_t *bitmap) {
+	util_assume(*bitmap != 0);
+	size_t bit = ffs_zu(*bitmap);
+	*bitmap ^= ZU(1) << bit;
+	return bit;
 }
 
 static inline unsigned

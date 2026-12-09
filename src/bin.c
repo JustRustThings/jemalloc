@@ -109,7 +109,7 @@ bin_slab_reg_alloc_batch(
 			g = slab_data->bitmap[++group];
 		}
 		size_t shift = group << LG_BITMAP_GROUP_NBITS;
-		size_t pop = popcount_lu(g);
+		size_t pop = popcount_zu(g);
 		if (pop > (cnt - i)) {
 			pop = cnt - i;
 		}
@@ -121,7 +121,7 @@ bin_slab_reg_alloc_batch(
 		uintptr_t base = (uintptr_t)edata_addr_get(slab);
 		uintptr_t regsize = (uintptr_t)bin_info->reg_size;
 		while (pop--) {
-			size_t bit = cfs_lu(&g);
+			size_t bit = cfs_zu(&g);
 			size_t regind = shift + bit;
 			/* NOLINTNEXTLINE(performance-no-int-to-ptr) */
 			*(ptrs + i) = (void *)(base + regsize * regind);
